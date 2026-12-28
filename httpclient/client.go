@@ -74,7 +74,7 @@ func NewClient(cfg *Config) *Client {
 		if tlsClientConfig == nil {
 			tlsClientConfig = &tls.Config{}
 		}
-		tlsClientConfig.InsecureSkipVerify = cfg.SkipTLSVerify
+		tlsClientConfig.InsecureSkipVerify = cfg.SkipTLSVerify //nolint:gosec // G402: opt-in through --skip-tls-verify, off by default
 		httpTransport.TLSClientConfig = tlsClientConfig
 		transport = httpTransport
 	}
