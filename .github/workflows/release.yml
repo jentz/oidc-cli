@@ -18,6 +18,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A push to the package repositories happens after the GitHub release is
+      # public. Test write access first, so a bad token publishes nothing.
+      - name: Check write access to the package repositories
+        env:
+          PACKAGES_TOKEN: ${{ secrets.GORELEASER_GITHUB_TOKEN }}
+        run: |
+          failed=0
+          for repo in homebrew-oidc-cli scoop-oidc-cli; do
+            url="https://github.com/${GITHUB_REPOSITORY_OWNER}/${repo}.git/info/refs?service=git-receive-pack"
+            if curl -sSf -o /dev/null --retry 3 --user "x-access-token:${PACKAGES_TOKEN}" "$url"; then
+              echo "${repo}: write access"
+            else
+              echo "::error::GORELEASER_GITHUB_TOKEN cannot write to ${GITHUB_REPOSITORY_OWNER}/${repo}"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -30,4 +48,5 @@ jobs:
           version: '~> v2'
           args: release --clean
         env:
-          GITHUB_TOKEN: ${{ secrets.GORELEASER_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES_GITHUB_TOKEN: ${{ secrets.GORELEASER_GITHUB_TOKEN }}
