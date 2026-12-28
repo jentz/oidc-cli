@@ -51,6 +51,7 @@ homebrew_casks:
     repository:
       owner: jentz
       name: homebrew-oidc-cli
+      token: "{{ .Env.PACKAGES_GITHUB_TOKEN }}"
     hooks:
       post:
         install_steps: |
@@ -67,3 +68,4 @@ scoops:
     repository:
       owner: jentz
       name: scoop-oidc-cli
+      token: "{{ .Env.PACKAGES_GITHUB_TOKEN }}"
